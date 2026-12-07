@@ -1,0 +1,45 @@
+# Dependabot (GOV-REPO-02): every ecosystem of the repo - GitHub Actions, npm (tests/ui) and, where present, pip.
+# PRs target `staging`; 7-day cooldown as in the whole fleet (semgrep dependabot-missing-cooldown).
+# Minor/patch updates are grouped; majors stay single PRs for review.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "staging"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "ci"
+    commit-message:
+      prefix: "ci"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "npm"   # tests/ui (Playwright + axe, test-only; the game itself ships no npm code)
+    directory: "/tests/ui"
+    target-branch: "staging"
+    cooldown:
+      default-days: 7
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "deps"
+    groups:
+      npm-deps:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
