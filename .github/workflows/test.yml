@@ -138,10 +138,16 @@ jobs:
           python-version: "3.11"
       - name: Install Semgrep (pinned)
         run: pip install 'semgrep==1.180.0'
+      - name: Fetch Semgrep rules (sha256-verified against .semgrep/rules.lock)
+        run: python3 .semgrep/rules.py verify "$RUNNER_TEMP/semgrep-rules"
       - name: Gate - fail on findings
         # missing-integrity is a false positive on the inline data: SVG favicon (the xmlns URL inside it); the
         # games load nothing from another origin (GAME-STANDARD; the hub also strips third-party <link> tags).
-        run: semgrep --config auto --error --exclude-rule html.security.audit.missing-integrity.missing-integrity .
+        run: |
+          RULES="$RUNNER_TEMP/semgrep-rules"
+          # rule ids carry the config path as a dotted prefix, so the same exclusion needs the prefixed id
+          SKIP="$(echo "${RULES#/}" | tr / .).html.security.audit.missing-integrity.missing-integrity"
+          semgrep --config "$RULES" --metrics=off --error --exclude-rule "$SKIP" .
 
   # Signed commits (owner decision, GO RULESETS-SIGNED 2026-12-09): every commit of THIS PR must be verified by
   # GitHub (GitHub's own verification: GPG/SSH/web-flow, merge commits made by GitHub and Dependabot count).
