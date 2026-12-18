@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '.github', 'workflows');
-const CI_AND_SCAN = ['security.yml', 'test.yml'];
+const CI_AND_SCAN = ['security.yml', 'semgrep-rules-update.yml', 'test.yml'];
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8').replace(/\r\n/g, '\n');
 
 test('every workflow is a listed CI/scan workflow (a new one must be checked here)', () => {
